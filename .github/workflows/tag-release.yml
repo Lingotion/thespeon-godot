@@ -4,8 +4,9 @@ name: Tag release
 # devel repository.
 #
 # When a "RELEASE x.y.z" PR from release/x.y.z is merged into main, tag the
-# merge commit vx.y.z and create the GitHub Release with the notes from
-# CHANGELOG.md.
+# merge commit vx.y.z and publish the draft GitHub Release with the notes from
+# CHANGELOG.md. The devel release workflow creates the draft with the addon
+# zips attached before it opens the pull request.
 
 on:
   pull_request:
@@ -30,7 +31,7 @@ jobs:
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           persist-credentials: false
 
-      - name: Tag merge commit and create GitHub Release
+      - name: Tag merge commit and publish draft GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
           HEAD_REF: ${{ github.event.pull_request.head.ref }}
@@ -39,8 +40,6 @@ jobs:
           set -euo pipefail
           version="${HEAD_REF#release/}"
           tag="v$version"
-          prerelease=()
-          case $version in *-*) prerelease=(--prerelease) ;; esac
 
           # CHANGELOG.md entries are headed [x.y.z], without the tag's v prefix,
           # and a prerelease such as 0.2.0-rc.1 uses the 0.2.0 entry.
@@ -58,11 +57,17 @@ jobs:
           printf '\nThe addon is attached to this release as `lingotion-thespeon-godot-%s-<platform>.zip`. Extract the one for your platform at the root of your Godot project.\n' \
             "$version" >> "$notes"
 
-          # Tag first, so a rejected tag fails here instead of leaving a draft.
+          draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft) ||
+            { echo "::error::No draft release $tag with the addon zips"; exit 1; }
+          [ "$draft" = true ] ||
+            { echo "::error::Release $tag is not a draft"; exit 1; }
+
+          # Tag only after all inputs have been checked. Public release tags
+          # cannot be moved or deleted by the workflow.
           gh api "repos/$GITHUB_REPOSITORY/git/refs" \
             -f ref="refs/tags/$tag" -f sha="$MERGE_SHA" > /dev/null
-          gh release create "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "thespeon-godot $version" --notes-file "$notes" "${prerelease[@]}"
+          gh release edit "$tag" --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --draft=false --title "thespeon-godot $version" --notes-file "$notes"
 
           draft=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json isDraft -q .isDraft)
           [ "$draft" = false ] || { echo "Release $tag was left as a draft"; exit 1; }
