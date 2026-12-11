@@ -2,13 +2,13 @@
 [![Latest release](https://img.shields.io/github/v/release/Lingotion/thespeon-godot?sort=semver&style=flat)](https://github.com/Lingotion/thespeon-godot/releases/latest)
 <a target="_blank" href="https://discord.gg/9f2HFyu5gF"><img src="https://dcbadge.limes.pink/api/server/https://discord.gg/9f2HFyu5gF?style=flat" alt="Join our Discord server" /></a>
 
-**Capture the art of acting.**
+**Capture the Art of Acting!**
 
 **Lingotion Thespeon** is an acting engine that puts real actors in your game, using licensed clones. It captures how a line is performed, not just the sound of a voice, and performs it in real time on the player's device.
 
 This addon brings Thespeon to Godot 4.4+. Your characters deliver their lines with emotion while the game runs, fully offline, with no cloud costs or per-line fees.
 
-Every character is a licensed clone of a real actor. Our actors keep control of their performances and earn royalties when their characters are used. Thespeon is built on derivative machine learning, not generative AI: it does not invent a new voice, it derives each line from the actor's licensed performances.
+Every character is a licensed clone of a real actor's performance. Our actors keep control of their performances and earn royalties when their characters are used. Thespeon is built on derivative machine learning, not generative AI: it does not invent a new voice, it derives each line from the actor's licensed performances.
 
 This is a public beta, so nothing in this repository can be considered stable yet. Limitations are listed in [known-issues.md](./known-issues.md), and changes in [CHANGELOG.md](./CHANGELOG.md). Please report issues on the [Issues page](https://github.com/Lingotion/thespeon-godot/issues) or in the Support section of the [Lingotion Discord](https://discord.gg/9f2HFyu5gF).
 
@@ -58,4 +58,7 @@ godot --headless --doctool path/to/this/repo --gdextension-docs
 cmake --build build --config Debug --target package_addon
 ```
 
-This writes `dist/lingotion-thespeon-<platform>.zip`. Build each platform on that platform. To ship extra files, list them in `release-files.txt`.
+This writes `dist/lingotion-thespeon-godot-<platform>.zip`. Build each platform on that platform. To ship extra files, list them in `release-files.txt`.
+
+## How this repository is made
+This repository is published from Lingotion's internal development repository by our release pipeline. Each release lands here as one commit with its own tag, and documentation fixes can land between releases. Anything changed here directly is replaced by the next release, so we can't accept pull requests in this repository. Please report issues on the [Issues page](https://github.com/Lingotion/thespeon-godot/issues) or in the Support section of the [Lingotion Discord](https://discord.gg/9f2HFyu5gF) instead.
